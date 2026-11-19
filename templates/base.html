@@ -6,7 +6,26 @@
     <title>Соловьев Алексей. {% block lab %}{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='photo_5404427876674773272_x.jpg') }}">
-    
+    <style>
+        Body {
+            {% if request.cookies.get('color') %}
+            Color: {{ request.cookies.get('color') }};
+            {% endif %}
+            {% if request.cookies.get('bg_color') %}
+            Background-color: {{ request.cookies.get('bg_color') }};
+            {% endif %}
+            {% if request.cookies.get('font_size') %}
+            Font-size: {{ request.cookies.get('font_size') }}px;
+            {% endif %}
+            {% set fs = request.cookies.get('font_style') %}
+            {% if fs == 'italic' %}
+            Font-style: italic;
+            {% elif fs == 'bold' %}
+            Font-weight: bold;
+            {% endif %}
+        }
+    </style>
+
 </head>
 <body>
     <header>
