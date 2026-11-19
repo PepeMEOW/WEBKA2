@@ -106,3 +106,80 @@ def settings():
     font_style=font_style))
 
     return resp
+
+
+
+
+
+
+shelves = {
+    'lower': 'нижняя',
+    'upper': 'верхняя',
+    'upper-side': 'верхняя боковая',
+    'lower-side': 'нижняя боковая',
+}
+
+
+@lab3.route('/lab3/ticket')
+def ticket():
+    # Первый заход на страницу: параметров нет, показываем пустую форму
+    if not request.args:
+        return render_template('lab3/ticket_form.html',
+                               errors={}, data={}, shelves=shelves)
+
+    Data = {
+        'fio': request.args.get('fio', '').strip(),
+        'shelf': request.args.get('shelf', ''),
+        'age': request.args.get('age', '').strip(),
+        'departure': request.args.get('departure', '').strip(),
+        'destination': request.args.get('destination', '').strip(),
+        'date': request.args.get('date', ''),
+        # флажки: если отмечены, приходит 'on', иначе параметра нет
+        'linen': request.args.get('linen') == 'on',
+        'baggage': request.args.get('baggage') == 'on',
+        'insurance': request.args.get('insurance') == 'on',
+    }
+
+    # Валидация: все поля непустые, возраст от 1 до 120
+    errors = {}
+    for field in ('fio', 'departure', 'destination', 'date'):
+        if data[field] == '':
+            errors[field] = 'Заполните поле!'
+
+    if data['shelf'] not in shelves:
+        errors['shelf'] = 'Выберите полку!'
+
+    Age = None
+    if data['age'] == '':
+        errors['age'] = 'Заполните поле!'
+    else:
+        try:
+            Age = int(data['age'])
+        except ValueError:
+            errors['age'] = 'Возраст должен быть числом!'
+        else:
+            if age < 1 or age > 120:
+                errors['age'] = 'Возраст должен быть от 1 до 120 лет!'
+
+    # Есть ошибки: снова показываем форму с введёнными значениями
+    if errors:
+        return render_template('lab3/ticket_form.html',
+                               errors=errors, data=data, shelves=shelves)
+
+    # Расчёт цены
+    Is_child = age < 18
+    Price = 700 if is_child else 1000
+    if data['shelf'] in ('lower', 'lower-side'):
+        Price += 100
+    if data['linen']:
+        Price += 75
+    if data['baggage']:
+        Price += 250
+    if data['insurance']:
+        Price += 150
+
+    return render_template('lab3/ticket.html',
+                           Data=data, age=age, is_child=is_child, price=price,
+                           Shelf_title=shelves[data['shelf']])
+
+

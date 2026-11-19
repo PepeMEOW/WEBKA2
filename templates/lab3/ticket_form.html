@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 3{% endblock %}
+
+{% block main %}
+    <style>
+        .error { color: red; }
+    </style>
+
+    <h1>Железнодорожный билет</h1>
+
+    <form>
+        <label>ФИО пассажира:</label>
+        <div>
+            <input type=»text» name=»fio» value=»{{ data.fio or '' }}»>
+            <span class=»error»>{{ errors.fio }}</span>
+        </div>
+
+        <label>Полка:</label>
+        <div>
+            <select name=»shelf»>
+                {% for key, title in shelves.items() %}
+                    <option value=»{{ key }}» {{ 'selected' if data.shelf == key }}>{{ title }}</option>
+                {% endfor %}
+            </select>
+            <span class=»error»>{{ errors.shelf }}</span>
+        </div>
+
+        <div>
+            <label><input type=»checkbox» name=»linen» {{ 'checked' if data.linen }}> С бельём</label>
+        </div>
+        <div>
+            <label><input type=»checkbox» name=»baggage» {{ 'checked' if data.baggage }}> С багажом</label>
+        </div>
+        <div>
+            <label><input type=»checkbox» name=»insurance» {{ 'checked' if data.insurance }}> Нужна страховка</label>
+        </div>
+
+        <label>Возраст:</label>
+        <div>
+            <input type=»number» name=»age» value=»{{ data.age or '' }}»>
+            <span class=»error»>{{ errors.age }}</span>
+        </div>
+
+        <label>Пункт выезда:</label>
+        <div>
+            <input type=»text» name=»departure» value=»{{ data.departure or '' }}»>
+            <span class=»error»>{{ errors.departure }}</span>
+        </div>
+
+        <label>Пункт назначения:</label>
+        <div>
+            <input type=»text» name=»destination» value=»{{ data.destination or '' }}»>
+            <span class=»error»>{{ errors.destination }}</span>
+        </div>
+
+        <label>Дата поездки:</label>
+        <div>
+            <input type=»date» name=»date» value=»{{ data.date or '' }}»>
+            <span class=»error»>{{ errors.date }}</span>
+        </div>
+
+        <div>
+            <button type=»submit»>Купить билет</button>
+        </div>
+    </form>
+{% endblock %}

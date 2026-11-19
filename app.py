@@ -33,8 +33,8 @@ def not_found(err):
 
 
 def image_page(title, lang):
-    path = url_for("static", filename="Slon.jpg")
-    css = url_for("static", filename="lab1.css")
+    path = url_for("static", filename="/lab1/Slon.jpg")
+    css = url_for("static", filename="/lab1/lab1.css")
     return '''<!doctype html>
 <html lang="''' + lang + '''">
     <head>
@@ -88,7 +88,7 @@ def not_found(err):
     if not request.path.endswith("favicon.ico"):
         log.append({"time": access_date, "ip": client_ip, "url": url})
 
-    img = url_for("static", filename="404.jpg")
+    img = url_for("static", sme="/lab1/404.jpg")
 
     rows = ""
     for entry in reversed(log):

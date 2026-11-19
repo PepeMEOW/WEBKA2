@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block lab %}Лабораторная работа 3{% endblock %}
+
+{% block main %}
+    <h1>Железнодорожный билет</h1>
+
+    {% if is_child %}
+        <h2>Детский билет</h2>
+    {% endif %}
+
+    <div>Пассажир: {{ data.fio }}</div>
+    <div>Возраст: {{ age }}</div>
+    <div>Маршрут: {{ data.departure }} → {{ data.destination }}</div>
+    <div>Дата поездки: {{ data.date }}</div>
+    <div>Полка: {{ shelf_title }}</div>
+    <div>Бельё: {{ 'да' if data.linen else 'нет' }}</div>
+    <div>Багаж: {{ 'да' if data.baggage else 'нет' }}</div>
+    <div>Страховка: {{ 'да' if data.insurance else 'нет' }}</div>
+
+    <h2>Стоимость: {{ price }} руб.</h2>
+
+    <div>
+        <a href=»/lab3/ticket»>Купить ещё билет</a>
+    </div>
+{% endblock %}
+
