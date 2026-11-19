@@ -29,7 +29,7 @@ def flowers1(flower_id):
 
 @lab2.route('/lab2/add_flowers/<name>')
 def add_flower(name):
-    flower_list.lab2end(name)
+    flower_list.append(name)
     return f'''
 <!doctype html>
 <html>

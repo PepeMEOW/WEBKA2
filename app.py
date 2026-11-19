@@ -2,28 +2,32 @@ from flask import Flask, url_for, request, redirect, abort, render_template
 import datetime
 from lab1 import lab1
 from lab2 import lab2
+from lab3 import lab3
+
 app = Flask(__name__)
 app.register_blueprint(lab1)
 app.register_blueprint(lab2)
+app.register_blueprint(lab3)
 
 @app.errorhandler(404)
 def not_found(err):
     return "Нет такой станицы", 404
 
 
-@app.route("/")
-def start():
-    return """<!doctype html>" 
-        <html> 
-            <body> 
-                <h1>web-сервер на flask</h1>
-                <a href="/lab1/author">author</a>
-                <a href="/lab2/">Вторая лабораторная</a>
-            </body>
-        </html>""", 200, {
-            'X-Server': 'sample',
-            'Content-type' : 'text/plain; charset=utf-8'
-        }
+# @app.route("/")
+# def start():
+#     return """<!doctype html>" 
+#         <html> 
+#             <body> 
+#                 <h1>web-сервер на flask</h1>
+#                 <a href="/lab1/author">author</a>
+#                 <a href="/lab2/">Вторая лабораторная</a>
+#                 <a href="/lab3/">Третья лабораторная</a>
+#             </body>
+#         </html>""", 200, {
+#             'X-Server': 'sample',
+#             'Content-type' : 'text/plain; charset=utf-8'
+#         }
 
 
 
@@ -59,6 +63,7 @@ def index():
             <ul>
                 <li><a href="/lab1">Первая лабораторная</a></li>
                 <li><a href="/lab2">Вторая лабораторная</a></li>
+                <li><a href="/lab3">Вторая лабораторная</a></li>
             </ul>
         </main>
         <footer>

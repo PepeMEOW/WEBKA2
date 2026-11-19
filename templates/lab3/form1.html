@@ -3,16 +3,22 @@
 {% block lab %}Лабораторная работа 3{% endblock %}
 
 {% block main %}
-    {% if user %}
+    <style>
+        .error {
+            color: red;
+        }
+    </style>
+
+    {% if user and not errors %}
 
     <h1>Привет, {{ user }}!</h1>
     <h2>Добро пожаловать на наш сайт!</h2>
+
     <div>ваш возраст: {{ age }}</div>
-    <div>ваш пол: {{ 'мужcкой' if sex == 'male' else 'женский'}}</div>
+    <div>ваш пол: {{ 'мужской' if sex == 'male' else 'женский' }}</div>
     <div>
         <a href="/lab3/form1">Заново</a>
     </div>
-    
 
     {% else %}
 
@@ -21,19 +27,21 @@
     <form>
         <label>Ваше имя:</label>
         <div>
-            <input type="text" placeholder="как вас зовут?" name="user">
+            <input type="text" placeholder="как вас зовут?" name="user" value="{{ user or '' }}">
+            <span class="error">{{ errors.user }}</span>
         </div>
 
         <label>Ваш возраст:</label>
         <div>
-            <input type="number" name="age">
+            <input type="number" name="age" value="{{ age or '' }}">
+            <span class="error">{{ errors.age }}</span>
         </div>
 
         <label>Ваш пол:</label>
         <div>
             <select name="sex">
-                <option value="male">мужчина</option>
-                <option value="female">женщина</option>
+                <option value="male" {{ 'selected' if sex == 'male' }}>мужчина</option>
+                <option value="female" {{ 'selected' if sex == 'female' }}>женщина</option>
             </select>
         </div>
 
