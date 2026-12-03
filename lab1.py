@@ -35,8 +35,8 @@ def author():
         </html>"""
 
 def image_page(title, lang):
-    path = url_for("static", filename="Slon.jpg")
-    css = url_for("static", filename="lab1.css")
+    path = url_for("static", filename="/lab1/Slon.jpg")
+    css = url_for("static", filename="/lab1/lab1.css")
     return '''<!doctype html>
 <html lang="''' + lang + '''">
     <head>
@@ -120,30 +120,30 @@ def reset_counter():
 '''
 
 
-@lab1.route("/")
-@lab1.route("/index")
-def index():
-    return '''<!doctype html>
-<html>
-    <head>
-        <title>НГТУ, ФБ, Лабораторные работы</title>
-    </head>
-    <body>
-        <header>
-            <h1>НГТУ, ФБ, WEB-программирование, часть 2. Список лабораторных</h1>
-        </header>
-        <main>
-            <ul>
-                <li><a href="/lab1">Первая лабораторная</a></li>
-            </ul>
-        </main>
-        <footer>
-            <hr>
-            Соловьев Алексей, ФБИ-41, 3 курс, 2026
-        </footer>
-    </body>
-</html>
-'''
+# @lab1.route("/")
+# @lab1.route("/index")
+# def index():
+#     return '''<!doctype html>
+# <html>
+#     <head>
+#         <title>НГТУ, ФБ, Лабораторные работы</title>
+#     </head>
+#     <body>
+#         <header>
+#             <h1>НГТУ, ФБ, WEB-программирование, часть 2. Список лабораторных</h1>
+#         </header>
+#         <main>
+#             <ul>
+#                 <li><a href="/lab1">Первая лабораторная</a></li>
+#             </ul>
+#         </main>
+#         <footer>
+#             <hr>
+#             Соловьев Алексей, ФБИ-41, 3 курс, 2026
+#         </footer>
+#     </body>
+# </html>
+# '''
 
 
 
@@ -228,7 +228,7 @@ def not_found(err):
     if not request.path.endswith("favicon.ico"):
         log.lab1end({"time": access_date, "ip": client_ip, "url": url})
 
-    img = url_for("static", filename="404.jpg")
+    img = url_for("static", filename="/lab1/404.jpg")
 
     rows = ""
     for entry in reversed(log):

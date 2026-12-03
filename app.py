@@ -3,11 +3,13 @@ import datetime
 from lab1 import lab1
 from lab2 import lab2
 from lab3 import lab3
+from lab4 import lab4
 
 app = Flask(__name__)
 app.register_blueprint(lab1)
 app.register_blueprint(lab2)
 app.register_blueprint(lab3)
+app.register_blueprint(lab4)
 
 @app.errorhandler(404)
 def not_found(err):
@@ -33,8 +35,8 @@ def not_found(err):
 
 
 def image_page(title, lang):
-    path = url_for("static", filename="/lab1/Slon.jpg")
-    css = url_for("static", filename="/lab1/lab1.css")
+    path = url_for("static", filename="lab1/Slon.jpg")
+    css = url_for("static", filename="lab1/lab1.css")
     return '''<!doctype html>
 <html lang="''' + lang + '''">
     <head>
@@ -50,10 +52,12 @@ def image_page(title, lang):
 @app.route("/")
 @app.route("/index")
 def index():
+    css = url_for("static", filename="main.css")
     return '''<!doctype html>
 <html>
     <head>
         <title>НГТУ, ФБ, Лабораторные работы</title>
+        <link rel="stylesheet" href="''' + css + '''">
     </head>
     <body>
         <header>
@@ -62,8 +66,9 @@ def index():
         <main>
             <ul>
                 <li><a href="/lab1">Первая лабораторная</a></li>
-                <li><a href="/lab2">Вторая лабораторная</a></li>
-                <li><a href="/lab3">Вторая лабораторная</a></li>
+                <li><a href="/lab2/">Вторая лабораторная</a></li>
+                <li><a href="/lab3/">Третья лабораторная</a></li>
+                <li><a href="/lab4/">Четвёртая лабораторная</a></li>
             </ul>
         </main>
         <footer>
@@ -73,7 +78,6 @@ def index():
     </body>
 </html>
 '''
-
 
 import html
 log = []
@@ -88,7 +92,7 @@ def not_found(err):
     if not request.path.endswith("favicon.ico"):
         log.append({"time": access_date, "ip": client_ip, "url": url})
 
-    img = url_for("static", sme="/lab1/404.jpg")
+    img = url_for("static", filename="lab1/404.jpg")
 
     rows = ""
     for entry in reversed(log):
