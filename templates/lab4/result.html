@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block lab %}{{ title }}{% endblock %}
+
+{% block main %}
+    <h1>{{ title }}</h1>
+    {% if error %}
+        <div style='color: red;'>{{ error }}</div>
+    {% else %}
+        <div>{{ expr }}</div>
+    {% endif %}
+    <p><a href='javascript:history.back()'>Назад к форме</a></p>
+{% endblock %}

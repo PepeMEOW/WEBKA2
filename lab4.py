@@ -23,4 +23,74 @@ def div():
         return render_template('lab4/div.html', error = 'НА НОЛЬ ДЕЛИТЬ НЕЛЬЗЯ!')
     
     result = x1 / x2 
-    return render_template ('lab4/div.html', x1=x1, x2=x2, result=result)
+    return render_template ('lab4/result.html', x1=x1, x2=x2, result=result)
+
+
+@lab4.route('/lab4/sum-form')
+def sum_form():
+    return render_template('lab4/sum-form.html')
+
+
+@lab4.route('/lab4/sum', methods=['POST'])
+def sum_():
+    x1 = request.form.get('x1')
+    x2 = request.form.get('x2')
+    x1 = int(x1) if x1 != '' else 0
+    x2 = int(x2) if x2 != '' else 0
+    return render_template('lab4/result.html', title='Сумма',
+                           expr=f'{x1} + {x2} = {x1 + x2}')
+
+
+@lab4.route('/lab4/mul-form')
+def mul_form():
+    return render_template('lab4/mul-form.html')
+
+
+@lab4.route('/lab4/mul', methods=['POST'])
+def mul():
+    x1 = request.form.get('x1')
+    x2 = request.form.get('x2')
+    x1 = int(x1) if x1 != '' else 1
+    x2 = int(x2) if x2 != '' else 1
+    return render_template('lab4/result.html', title='Умножение',
+                           expr=f'{x1} × {x2} = {x1 * x2}')
+
+
+@lab4.route('/lab4/sub-form')
+def sub_form():
+    return render_template('lab4/sub-form.html')
+
+
+@lab4.route('/lab4/sub', methods=['POST'])
+def sub():
+    x1 = request.form.get('x1')
+    x2 = request.form.get('x2')
+    if x1 == '' or x2 == '':
+        return render_template('lab4/result.html', title='Вычитание',
+                               error='Оба поля должны быть заполнены!')
+    x1 = int(x1)
+    x2 = int(x2)
+    return render_template('lab4/result.html', title='Вычитание',
+                           expr=f'{x1} − {x2} = {x1 - x2}')
+
+
+@lab4.route('/lab4/pow-form')
+def pow_form():
+    return render_template('lab4/pow-form.html')
+
+
+@lab4.route('/lab4/pow', methods=['POST'])
+def pow_():
+    x1 = request.form.get('x1')
+    x2 = request.form.get('x2')
+    if x1 == '' or x2 == '':
+        return render_template('lab4/result.html', title='Степень',
+                               error='Оба поля должны быть заполнены!')
+    x1 = int(x1)
+    x2 = int(x2)
+    if x1 == 0 and x2 == 0:
+        return render_template('lab4/result.html', title='Степень',
+                               error='0 в степени 0 не определено!')
+    return render_template('lab4/result.html', title='Степень',
+                           expr=f'{x1} ^ {x2} = {x1 ** x2}')
+
