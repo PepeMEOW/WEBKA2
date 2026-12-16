@@ -195,3 +195,53 @@ def login():
 def logout():
     session.pop('login', None)
     return redirect('/lab4/login')
+
+
+
+
+@lab4.route('/lab4/weather', methods=['GET', 'POST'])
+def weather():
+    temperature = ''
+    result = ''
+    error = ''
+
+    if request.method == 'POST':
+        temperature = request.form.get('temperature', '').strip()
+
+        if not temperature:
+            error = 'Ошибка: не задана температура'
+
+        else:
+            try:
+                temp = int(temperature)
+
+                if temp < -30:
+                    result = 'Слишком холодно'
+
+                elif temp <= -17:
+                    result = f'Очень холодно. Температура: {temp}°С'
+
+                elif temp <= 0:
+                    result = f'Холодно. Температура: {temp}°С'
+
+                elif temp <= 15:
+                    result = f'Прохладно. Температура: {temp}°С'
+
+                elif temp <= 25:
+                    result = f'Тепло. Температура: {temp}°С'
+
+                elif temp <= 30:
+                    result = f'Жарко. Температура: {temp}°С'
+
+                else:
+                    result = 'Слишком жарко'
+
+            except ValueError:
+                error = 'Введите целое число'
+
+    return render_template(
+        'lab4/weather.html',
+        temperature=temperature,
+        result=result,
+        error=error
+    )
