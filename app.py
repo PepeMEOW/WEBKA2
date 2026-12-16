@@ -1,11 +1,19 @@
 from flask import Flask, url_for, request, redirect, abort, render_template
 import datetime
+import secrets
+from pathlib import Path
 from lab1 import lab1
 from lab2 import lab2
 from lab3 import lab3
 from lab4 import lab4
 
 app = Flask(__name__)
+key_file = Path.home() / '.webka2_secret_key'
+
+if not key_file.exists():
+    key_file.write_text(secrets.token_hex(32))
+
+app.secret_key = key_file.read_text().strip()
 app.register_blueprint(lab1)
 app.register_blueprint(lab2)
 app.register_blueprint(lab3)

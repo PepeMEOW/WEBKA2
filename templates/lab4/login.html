@@ -4,8 +4,15 @@
 
 {% block main %}
     {% if authorized %}
+
         <h1>Добро пожаловать, {{ login }}!</h1>
+
+        <form action="/lab4/logout" method="post">
+            <button type="submit">Выход</button>
+        </form>
+
     {% else %}
+
         <h1>Вход</h1>
         <h2>Пожалуйста, авторизуйтесь</h2>
 
@@ -29,6 +36,7 @@
                 <button type="reset">Отмена</button>
             </div>
         </form>
+
     {% endif %}
 
     <p>
