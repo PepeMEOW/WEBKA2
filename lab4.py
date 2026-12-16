@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, session
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from werkzeug.security import generate_password_hash, check_password_hash
+from uuid import uuid4
 lab4 = Blueprint('lab4', __name__)
 
 
@@ -123,66 +125,80 @@ def tree():
 
 users = [
     {
+        'id': '1',
         'login': 'alex',
-        'password': '123',
-        'name': 'Александр Иванов',
+        'password': generate_password_hash('123'),
+        'name': 'Алексей Соловьев',
         'gender': 'Мужской'
     },
     {
+        'id': '2',
         'login': 'boby',
-        'password': '555',
+        'password': generate_password_hash('555'),
         'name': 'Борис Бритва',
         'gender': 'Мужской'
     },
     {
+        'id': '3',
         'login': 'Donald_Trump',
-        'password': '777',
+        'password': generate_password_hash('777'),
         'name': 'Дональд Трамп',
         'gender': 'Мужской'
     },
     {
+        'id': '4',
         'login': 'LGGG',
-        'password': '999',
+        'password': generate_password_hash('999'),
         'name': 'Леди ГАГА',
         'gender': 'Женский'
     }
 ]
 
 
+def get_current_user():
+    user_id = session.get('user_id')
+
+    for user in users:
+        if user['id'] == user_id:
+            return user
+
+    return None
+
+
 @lab4.route('/lab4/login', methods=['GET', 'POST'])
 def login():
-    if request.method == 'GET':
-        if 'login' in session:
-            for user in users:
-                if user['login'] == session['login']:
-                    return render_template(
-                        'lab4/login.html',
-                        authorized=True,
-                        name=user['name']
-                    )
+    user = get_current_user()
 
+    if user:
         return render_template(
             'lab4/login.html',
-            authorized=False,
-            login=''
+            authorized=True,
+            name=user['name']
         )
 
-    login = request.form.get('login', '').strip()
-    password = request.form.get('password', '')
+    login = ''
+    error = ''
 
-    if not login:
-        error = 'Не введён логин'
+    if request.method == 'POST':
+        login = request.form.get('login', '').strip()
+        password = request.form.get('password', '')
 
-    elif not password.strip():
-        error = 'Не введён пароль'
+        if not login:
+            error = 'Не введён логин'
 
-    else:
-        for user in users:
-            if login == user['login'] and password == user['password']:
-                session['login'] = login
-                return redirect('/lab4/login')
+        elif not password.strip():
+            error = 'Не введён пароль'
 
-        error = 'Неверные логин и/или пароль'
+        else:
+            for user in users:
+                if (user['login'] == login and
+                        check_password_hash(user['password'], password)):
+
+                    session.pop('login', None)
+                    session['user_id'] = user['id']
+                    return redirect('/lab4/login')
+
+            error = 'Неверные логин и/или пароль'
 
     return render_template(
         'lab4/login.html',
@@ -194,6 +210,7 @@ def login():
 
 @lab4.route('/lab4/logout', methods=['POST'])
 def logout():
+    session.pop('user_id', None)
     session.pop('login', None)
     return redirect('/lab4/login')
 
@@ -316,3 +333,139 @@ def concrete():
         discount=discount,
         error=error
     )
+
+
+
+@lab4.route('/lab4/register', methods=['GET', 'POST'])
+def register():
+    error = ''
+    login = ''
+    name = ''
+
+    if request.method == 'POST':
+        login = request.form.get('login', '').strip()
+        name = request.form.get('name', '').strip()
+        password = request.form.get('password', '')
+        confirm = request.form.get('confirm', '')
+
+        if not login:
+            error = 'Введите логин'
+
+        elif not name:
+            error = 'Введите имя'
+
+        elif not password.strip():
+            error = 'Введите пароль'
+
+        elif password != confirm:
+            error = 'Пароли не совпадают'
+
+        elif any(user['login'] == login for user in users):
+            error = 'Пользователь с таким логином уже существует'
+
+        else:
+            users.append({
+                'id': str(uuid4()),
+                'login': login,
+                'name': name,
+                'password': generate_password_hash(password),
+                'gender': 'Не указан'
+            })
+
+            return redirect('/lab4/login')
+
+    return render_template(
+        'lab4/register.html',
+        error=error,
+        login=login,
+        name=name
+    )
+
+
+@lab4.route('/lab4/users')
+def users_list():
+    current_user = get_current_user()
+
+    if not current_user:
+        return redirect('/lab4/login')
+
+    public_users = [
+        {
+            'login': user['login'],
+            'name': user['name']
+        }
+        for user in users
+    ]
+
+    return render_template(
+        'lab4/users.html',
+        users=public_users,
+        current_login=current_user['login']
+    )
+
+
+@lab4.route('/lab4/edit', methods=['GET', 'POST'])
+def edit_user():
+    user = get_current_user()
+
+    if not user:
+        return redirect('/lab4/login')
+
+    error = ''
+    login = user['login']
+    name = user['name']
+
+    if request.method == 'POST':
+        login = request.form.get('login', '').strip()
+        name = request.form.get('name', '').strip()
+        password = request.form.get('password', '')
+        confirm = request.form.get('confirm', '')
+
+        if not login:
+            error = 'Введите логин'
+
+        elif not name:
+            error = 'Введите имя'
+
+        elif password != confirm:
+            error = 'Пароли не совпадают'
+
+        elif password and not password.strip():
+            error = 'Пароль не может состоять только из пробелов'
+
+        elif any(
+            u['login'] == login and u['id'] != user['id']
+            for u in users
+        ):
+            error = 'Этот логин уже занят'
+
+        else:
+            user['login'] = login
+            user['name'] = name
+
+            if password:
+                user['password'] = generate_password_hash(password)
+
+            return redirect('/lab4/users')
+
+    return render_template(
+        'lab4/edit.html',
+        login=login,
+        name=name,
+        error=error
+    )
+
+
+@lab4.route('/lab4/delete', methods=['POST'])
+def delete_user():
+    user = get_current_user()
+
+    if not user:
+        return redirect('/lab4/login')
+
+    users.remove(user)
+
+    session.pop('user_id', None)
+    session.pop('login', None)
+
+    return redirect('/lab4/login')
