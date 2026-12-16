@@ -121,10 +121,30 @@ def tree():
 
 
 users = [
-    {'login': 'alex', 'password': '123'},
-    {'login': 'Elon_Musk', 'password': '555'},
-    {'login': 'marlyn_manson', 'password': '777'},
-    {'login': 'donald_Trump', 'password': '999'}
+    {
+        'login': 'alex',
+        'password': '123',
+        'name': 'Александр Иванов',
+        'gender': 'Мужской'
+    },
+    {
+        'login': 'boby',
+        'password': '555',
+        'name': 'Борис Бритва',
+        'gender': 'Мужской'
+    },
+    {
+        'login': 'Donald_Trump',
+        'password': '777',
+        'name': 'Дональд Трамп',
+        'gender': 'Мужской'
+    },
+    {
+        'login': 'LGGG',
+        'password': '999',
+        'name': 'Леди ГАГА',
+        'gender': 'Женский'
+    }
 ]
 
 
@@ -132,29 +152,43 @@ users = [
 def login():
     if request.method == 'GET':
         if 'login' in session:
-            authorized = True
-            login = session['login']
-        else:
-            authorized = False
-            login = ''
+            for user in users:
+                if user['login'] == session['login']:
+                    return render_template(
+                        'lab4/login.html',
+                        authorized=True,
+                        name=user['name']
+                    )
 
-        return render_template('lab4/login.html',
-                               authorized=authorized,
-                               login=login)
+        return render_template(
+            'lab4/login.html',
+            authorized=False,
+            login=''
+        )
 
-    login = request.form.get('login')
-    password = request.form.get('password')
+    login = request.form.get('login', '').strip()
+    password = request.form.get('password', '')
 
-    for user in users:
-        if login == user['login'] and password == user['password']:
-            session['login'] = login
-            return redirect('/lab4/login')
+    if not login:
+        error = 'Не введён логин'
 
-    error = 'Неверные логин и/или пароль'
+    elif not password.strip():
+        error = 'Не введён пароль'
 
-    return render_template('lab4/login.html',
-                           error=error,
-                           authorized=False)
+    else:
+        for user in users:
+            if login == user['login'] and password == user['password']:
+                session['login'] = login
+                return redirect('/lab4/login')
+
+        error = 'Неверные логин и/или пароль'
+
+    return render_template(
+        'lab4/login.html',
+        authorized=False,
+        login=login,
+        error=error
+    )
 
 
 @lab4.route('/lab4/logout', methods=['POST'])

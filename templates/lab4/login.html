@@ -3,9 +3,26 @@
 {% block lab %}Лабораторная работа 4{% endblock %}
 
 {% block main %}
+    <style>
+        .login-error {
+            color: #b91c1c;
+            background-color: #fee2e2;
+            border: 1px solid #ef4444;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 12px 0;
+            width: fit-content;
+            font-weight: bold;
+        }
+
+        .login-field {
+            margin-bottom: 12px;
+        }
+    </style>
+
     {% if authorized %}
 
-        <h1>Добро пожаловать, {{ login }}!</h1>
+        <h1>Добро пожаловать, {{ name }}!</h1>
 
         <form action="/lab4/logout" method="post">
             <button type="submit">Выход</button>
@@ -17,24 +34,33 @@
         <h2>Пожалуйста, авторизуйтесь</h2>
 
         <form method="post">
-            <div>
+
+            <div class="login-field">
                 <label for="login">Пользователь:</label>
-                <input type="text" id="login" name="login">
+                <input type="text"
+                       id="login"
+                       name="login"
+                       value="{{ login }}">
             </div>
 
-            <div>
+            <div class="login-field">
                 <label for="password">Пароль:</label>
-                <input type="password" id="password" name="password">
+                <input type="password"
+                       id="password"
+                       name="password">
             </div>
 
-            <div style="color: red;">
-                {{ error }}
-            </div>
+            {% if error %}
+                <div class="login-error">
+                    {{ error }}
+                </div>
+            {% endif %}
 
             <div>
                 <button type="submit">Войти</button>
                 <button type="reset">Отмена</button>
             </div>
+
         </form>
 
     {% endif %}
