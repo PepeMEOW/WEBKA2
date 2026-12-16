@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block lab %}Заказ бетона{% endblock %}
+
+{% block main %}
+
+    <h1>Заказ бетона</h1>
+
+    <form method="post">
+
+        <div>
+            <label for="grade">Марка бетона:</label>
+
+            <select name="grade" id="grade">
+                {% for name, price in prices.items() %}
+                    <option value="{{ name }}"
+                        {% if grade == name %}selected{% endif %}>
+                        {{ name }} — {{ price }} руб./м³
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="volume">Объём бетона:</label>
+
+            <input type="number"
+                   id="volume"
+                   name="volume"
+                   step="0.01"
+                   value="{{ volume }}">
+
+            м³
+        </div>
+
+        <br>
+
+        <button type="submit">Оформить заказ</button>
+
+    </form>
+
+    {% if error %}
+        <div style="color: red;
+                    margin-top: 20px;
+                    font-weight: bold;">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if total is not none and not error %}
+
+        <div style="background-color: #dcfce7;
+                    color: #166534;
+                    padding: 20px;
+                    border-radius: 10px;
+                    margin-top: 20px;
+                    width: fit-content;">
+
+            <h2>Заказ успешно сформирован!</h2>
+
+            <p>Вы заказали {{ grade }}.</p>
+
+            <p>Объём: {{ volume }} м³.</p>
+
+            {% if discount > 0 %}
+                <p>Применена скидка за большой объём — 10%.</p>
+                <p>Размер скидки: {{ discount }} руб.</p>
+            {% endif %}
+
+            <p>
+                <b>Сумма к оплате: {{ total }} руб.</b>
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <p>
+        <a href="/lab4/">Назад</a>
+    </p>
+
+{% endblock %}

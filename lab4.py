@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, session
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 lab4 = Blueprint('lab4', __name__)
 
 
@@ -243,5 +244,75 @@ def weather():
         'lab4/weather.html',
         temperature=temperature,
         result=result,
+        error=error
+    )
+
+
+
+@lab4.route('/lab4/concrete', methods=['GET', 'POST'])
+def concrete():
+    prices = {
+        'М200': 4200,
+        'М300': 4800,
+        'М400': 5400,
+        'М500': 6100
+    }
+
+    grade = 'М200'
+    volume = ''
+    error = ''
+    total = None
+    discount = 0
+
+    if request.method == 'POST':
+        grade = request.form.get('grade', '')
+        volume = request.form.get('volume', '').strip()
+
+        if grade not in prices:
+            error = 'Выберите марку бетона'
+
+        elif not volume:
+            error = 'Не указан объём бетона'
+
+        else:
+            try:
+                amount = Decimal(volume.replace(',', '.'))
+
+                if not amount.is_finite():
+                    error = 'Некорректный объём'
+
+                elif amount <= 0:
+                    error = 'Объём должен быть больше нуля'
+
+                elif amount > 100:
+                    error = 'Такого объёма сейчас нет в наличии'
+
+                else:
+                    total = prices[grade] * amount
+
+                    if amount > 10:
+                        discount = total * Decimal('0.10')
+                        total -= discount
+
+                    total = total.quantize(
+                        Decimal('0.01'),
+                        rounding=ROUND_HALF_UP
+                    )
+
+                    discount = Decimal(discount).quantize(
+                        Decimal('0.01'),
+                        rounding=ROUND_HALF_UP
+                    )
+
+            except InvalidOperation:
+                error = 'Введите корректный объём'
+
+    return render_template(
+        'lab4/concrete.html',
+        prices=prices,
+        grade=grade,
+        volume=volume,
+        total=total,
+        discount=discount,
         error=error
     )
