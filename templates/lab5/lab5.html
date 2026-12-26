@@ -37,6 +37,12 @@
         <a href="/lab5/create">Создать статью</a>
         <a href="/lab5/login">Войти</a>
         <a href="/lab5/register">Регистрация</a>
-        <span>anonymous</span>
+        <span>
+            {% if login %}
+                {{ login }}
+            {% else %}
+                Anonymous
+            {% endif %}
+        </span>
     </nav>
 {% endblock %}
