@@ -13,21 +13,43 @@ def lab():
 def div_form():
     return render_template('lab4/div-form.html')
 
-@lab4.route('/lab4/div', methods = ['POST'])
+
+@lab4.route('/lab4/div', methods=['POST'])
 def div():
-    x1 = request.form.get('x1')
-    x2 = request.form.get('x2')
-    if x1 == ' ' or x2 == ' ':
-        return render_template('lab4/div.html', error='ОБА ПОЛЯ ДОЛЖНЫ БЫТЬ ЗАПОЛНЕНЫ!')
+    x1 = request.form.get('x1', '').strip()
+    x2 = request.form.get('x2', '').strip()
 
-    x1 = int(x1)
-    x2 = int(x2)
+    if not x1 or not x2:
+        return render_template(
+            'lab4/result.html',
+            title='Деление',
+            error='Оба поля должны быть заполнены!'
+        )
+
+    try:
+        x1 = int(x1)
+        x2 = int(x2)
+    except ValueError:
+        return render_template(
+            'lab4/result.html',
+            title='Деление',
+            error='Введите целые числа!'
+        )
+
     if x2 == 0:
-        return render_template('lab4/div.html', error = 'НА НОЛЬ ДЕЛИТЬ НЕЛЬЗЯ!')
-    
-    result = x1 / x2 
-    return render_template ('lab4/result.html', x1=x1, x2=x2, result=result)
+        return render_template(
+            'lab4/result.html',
+            title='Деление',
+            error='На ноль делить нельзя!'
+        )
 
+    result = x1 / x2
+
+    return render_template(
+        'lab4/result.html',
+        title='Деление',
+        expr=f'{x1} / {x2} = {result}'
+    )
 
 @lab4.route('/lab4/sum-form')
 def sum_form():
