@@ -34,10 +34,11 @@ def register():
     if request.method == 'GET':
         return render_template('lab5/register.html')
 
+    name = request.form.get('name')
     login = request.form.get('login')
     password = request.form.get('password')
 
-    if not login or not password:
+    if not name or not login or not password:
         return render_template('lab5/register.html',
                                error='Заполните все поля')
 
@@ -48,13 +49,13 @@ def register():
     if cur.fetchone():
         db_close(conn, cur)
         return render_template('lab5/register.html',
-                               error="Такой пользователь уже существует")
+                               error='Такой пользователь уже существует')
 
-        
     password_hash = generate_password_hash(password)
 
-    cur.execute("INSERT INTO users (login, password) VALUES (%s, %s);",
-                (login, password_hash))
+    cur.execute("INSERT INTO users (name, login, password) "
+                "VALUES (%s, %s, %s);",
+                (name, login, password_hash))
 
     db_close(conn, cur)
     return render_template('lab5/success.html', login=login)
@@ -134,3 +135,14 @@ def list():
 
     db_close(conn, cur)
     return render_template('lab5/articles.html', articles=articles)
+
+
+@lab5.route('/lab5/users')
+def users():
+    conn, cur = db_connect()
+
+    cur.execute("SELECT login, name FROM users;")
+    users = cur.fetchall()
+
+    db_close(conn, cur)
+    return render_template('lab5/users.html', users=users)

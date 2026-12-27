@@ -6,10 +6,16 @@
     <h1>Регистрация</h1>
 
     {% if error %}
-        <div style="color: red;">{{ error }}</div>
+        <div class="error">{{ error }}</div>
     {% endif %}
 
     <form action="/lab5/register" method="post">
+        <div>
+            <label>
+                Имя: <input type="text" name="name" maxlength="50">
+            </label>
+        </div>
+
         <div>
             <label>
                 Логин: <input type="text" name="login">

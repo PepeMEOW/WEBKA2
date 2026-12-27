@@ -3,33 +3,6 @@
 {% block lab %}Лабораторная работа 5{% endblock %}
 
 {% block main %}
-    <style>
-        .lab5-menu {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 15px;
-            padding: 12px;
-            background-color: rgba(228, 59, 188, 0.838);
-        }
-
-        .lab5-menu a {
-            background-color: #f2f2f2;
-            color: #222;
-            padding: 10px 15px;
-            border-radius: 5px;
-            text-decoration: none;
-        }
-
-        .lab5-menu a:hover {
-            background-color: white;
-        }
-
-        .lab5-menu span {
-            margin-left: auto;
-        }
-    </style>
-
     <h1>База знаний</h1>
 
     <nav class="lab5-menu">
@@ -37,6 +10,8 @@
         <a href="/lab5/create">Создать статью</a>
         <a href="/lab5/login">Войти</a>
         <a href="/lab5/register">Регистрация</a>
+        <a href="/lab5/users">Пользователи</a>
+
         <span>
             {% if login %}
                 {{ login }}

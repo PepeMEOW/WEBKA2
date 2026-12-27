@@ -1,0 +1,85 @@
+h1 {
+    color: #333;
+}
+
+.lab5-menu {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 12px;
+    background-color: lightblue;
+    border-radius: 5px;
+}
+
+.lab5-menu a {
+    background-color: white;
+    color: #222;
+    padding: 10px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+.lab5-menu a:hover {
+    background-color: #eeeeee;
+}
+
+.lab5-menu span {
+    margin-left: auto;
+}
+
+form div {
+    margin-bottom: 15px;
+}
+
+input, textarea {
+    padding: 8px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+textarea {
+    width: 90%;
+    max-width: 500px;
+    height: 150px;
+}
+
+button {
+    background-color: lightblue;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: skyblue;
+}
+
+.error {
+    color: red;
+    margin-bottom: 15px;
+}
+
+blockquote {
+    background-color: #f2f2f2;
+    padding: 15px;
+    border-left: 4px solid lightblue;
+    margin-left: 0;
+}
+
+
+table {
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #aaa;
+    padding: 10px 20px;
+    text-align: left;
+}
+
+th {
+    background-color: lightblue;
+}
