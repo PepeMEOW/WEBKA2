@@ -3,6 +3,7 @@
 {% block lab %}Лабораторная работа 6{% endblock %}
 
 {% block script %}
+<link rel="stylesheet" href="{{ url_for('static', filename='lab6/lab6.css') }}">
 <script>
     function getOfficeList() {
         const url = '/lab6/json-rpc-api/';
@@ -23,11 +24,18 @@
         .then(function(data) {
             const office_list = data.result;
             const ul = document.getElementById('office-list');
+            const login = {{ login | tojson }};
+            let total = 0;
 
             for (let i = 0; i < office_list.length; i++) {
                 const office = office_list[i];
                 const li = document.createElement('li');
-                li.innerText = `${office.number}: ${office.tenant || 'свободен'}`;
+
+                li.innerText = `${office.number}: ${office.tenant || 'свободен'}, стоимость: ${office.price} руб. `;
+
+                if (login && office.tenant == login) {
+                    total += office.price;
+                }
 
                 const bookingButton = document.createElement('button');
                 bookingButton.innerText = 'зарезервировать';
@@ -35,17 +43,20 @@
                     booking(office.number);
                 };
 
-            li.appendChild(bookingButton);
+                li.appendChild(bookingButton);
 
-            const cancellationButton = document.createElement('button');
-            cancellationButton.innerText = 'освободить';
-            cancellationButton.onclick = function() {
-                cancellation(office.number);
-            };
+                const cancellationButton = document.createElement('button');
+                cancellationButton.innerText = 'освободить';
+                cancellationButton.onclick = function() {
+                    cancellation(office.number);
+                };
 
-            li.appendChild(cancellationButton);
-            ul.appendChild(li);
+                li.appendChild(cancellationButton);
+                ul.appendChild(li);
             }
+
+            document.getElementById('total').innerText =
+                'Общая стоимость аренды: ' + total + ' руб.';
         });
     }
 
@@ -137,4 +148,5 @@
 {% block main %}
     <h1>Список кабинетов</h1>
     <ul id="office-list"></ul>
+    <div id="total"></div>
 {% endblock %}
