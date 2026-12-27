@@ -1,10 +1,8 @@
 from flask import Blueprint, render_template, request, session
+from lab5 import db_connect, db_close
 
 lab6 = Blueprint('lab6', __name__)
 
-offices = []
-for i in range(1, 11):
-    offices.append({"number": i, "tenant": "", "price": 1000})
 
 @lab6.route('/lab6/')
 def main():
@@ -13,84 +11,85 @@ def main():
 
 @lab6.route('/lab6/json-rpc-api/', methods=['POST'])
 def api():
-    data = request.json
-    id = data['id']
+    data = request.get_json(silent=True)
+    id = data.get('id') if isinstance(data, dict) else None
 
-    if data['method'] == 'info':
+    def error(code, message):
+        return {
+            'jsonrpc': '2.0',
+            'error': {
+                'code': code,
+                'message': message
+            },
+            'id': id
+        }
+
+    if not isinstance(data, dict) or data.get('jsonrpc') != '2.0':
+        return error(-32600, 'Invalid Request')
+
+    method = data.get('method')
+
+    if method == 'info':
+        conn, cur = db_connect()
+
+        cur.execute("SELECT * FROM offices ORDER BY number;")
+        offices = cur.fetchall()
+
+        db_close(conn, cur)
+
         return {
             'jsonrpc': '2.0',
             'result': offices,
             'id': id
         }
 
+    if method not in ('booking', 'cancellation'):
+        return error(-32601, 'Method not found')
+
     login = session.get('login')
+
     if not login:
-        return {
-            'jsonrpc': '2.0',
-            'error': {
-                'code': 1,
-                'message': 'Unauthorized'
-            },
-            'id': id
-        }
+        return error(-32001, 'Unauthorized')
 
-    if data['method'] == 'booking':
-        office_number = data['params']
-        for office in offices:
-            if office['number'] == office_number:
-                if office['tenant'] != '':
-                    return {
-                        'jsonrpc': '2.0',
-                        'error': {
-                            'code': 2,
-                            'message': 'Already booked'
-                        },
-                        'id': id
-                    }
+    office_number = data.get('params')
 
-                office['tenant'] = login
-                return {
-                    'jsonrpc': '2.0',
-                    'result': 'success',
-                    'id': id
-                }
+    if type(office_number) is not int or not 1 <= office_number <= 10:
+        return error(-32602, 'Invalid office number')
 
-    if data['method'] == 'cancellation':
-        office_number = data['params']
-        for office in offices:
-            if office['number'] == office_number:
-                if office['tenant'] == '':
-                    return {
-                        'jsonrpc': '2.0',
-                        'error': {
-                            'code': 3,
-                            'message': 'Office is free'
-                        },
-                        'id': id
-                    }
+    conn, cur = db_connect()
 
-                if office['tenant'] != login:
-                    return {
-                        'jsonrpc': '2.0',
-                        'error': {
-                            'code': 4,
-                            'message': 'Not your office'
-                        },
-                        'id': id
-                    }
+    cur.execute("SELECT * FROM offices WHERE number=%s FOR UPDATE;",
+                (office_number,))
+    office = cur.fetchone()
 
-                office['tenant'] = ''
-                return {
-                    'jsonrpc': '2.0',
-                    'result': 'success',
-                    'id': id
-                }
-    
+    if not office:
+        db_close(conn, cur)
+        return error(-32602, 'Invalid office number')
+
+    if method == 'booking':
+        if office['tenant'] != '':
+            db_close(conn, cur)
+            return error(-32002, 'Already booked')
+
+        cur.execute("UPDATE offices SET tenant=%s WHERE number=%s;",
+                    (login, office_number))
+
+    if method == 'cancellation':
+        if office['tenant'] == '':
+            db_close(conn, cur)
+            return error(-32003, 'Office is free')
+
+        if office['tenant'] != login:
+            db_close(conn, cur)
+            return error(-32004, 'Not your office')
+
+        cur.execute("UPDATE offices SET tenant='' WHERE number=%s;",
+                    (office_number,))
+
+    db_close(conn, cur)
+
     return {
         'jsonrpc': '2.0',
-        'error': {
-            'code': -32601,
-            'message': 'Method not found'
-        },
+        'result': 'success',
         'id': id
     }

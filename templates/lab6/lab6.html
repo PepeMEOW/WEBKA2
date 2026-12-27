@@ -4,7 +4,10 @@
 
 {% block script %}
 <link rel="stylesheet" href="{{ url_for('static', filename='lab6/lab6.css') }}">
+
 <script>
+    const login = {{ login | tojson }};
+
     function getOfficeList() {
         const url = '/lab6/json-rpc-api/';
         const json = {
@@ -13,7 +16,7 @@
             'id': Math.round(Math.random() * 1000)
         };
 
-        fetch(url, {
+        return fetch(url, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(json)
@@ -24,7 +27,8 @@
         .then(function(data) {
             const office_list = data.result;
             const ul = document.getElementById('office-list');
-            const login = {{ login | tojson }};
+            ul.innerHTML = '';
+
             let total = 0;
 
             for (let i = 0; i < office_list.length; i++) {
@@ -40,7 +44,7 @@
                 const bookingButton = document.createElement('button');
                 bookingButton.innerText = 'зарезервировать';
                 bookingButton.onclick = function() {
-                    booking(office.number);
+                    changeOffice('booking', office.number, bookingButton);
                 };
 
                 li.appendChild(bookingButton);
@@ -48,7 +52,7 @@
                 const cancellationButton = document.createElement('button');
                 cancellationButton.innerText = 'освободить';
                 cancellationButton.onclick = function() {
-                    cancellation(office.number);
+                    changeOffice('cancellation', office.number, cancellationButton);
                 };
 
                 li.appendChild(cancellationButton);
@@ -60,11 +64,14 @@
         });
     }
 
-    function booking(officeNumber) {
+    function changeOffice(method, officeNumber, button) {
+        button.disabled = true;
+        button.classList.add('loading');
+
         const url = '/lab6/json-rpc-api/';
         const json = {
             'jsonrpc': '2.0',
-            'method': 'booking',
+            'method': method,
             'params': officeNumber,
             'id': Math.round(Math.random() * 1000)
         };
@@ -80,65 +87,39 @@
         .then(function(data) {
             if (data.error) {
                 switch (data.error.code) {
-                    case 1:
+                    case -32001:
                         alert('Вы не авторизованы, пожалуйста, авторизуйтесь');
                         break;
-                    case 2:
+                    case -32002:
                         alert('Офис уже арендуется');
                         break;
-                    case -32601:
-                        alert('Странная ошибка');
-                        break;
-                }
-            }
-            else {
-                document.getElementById('office-list').innerHTML = '';
-                getOfficeList();
-            }
-        });
-    }
-
-    function cancellation(officeNumber) {
-        const url = '/lab6/json-rpc-api/';
-        const json = {
-            'jsonrpc': '2.0',
-            'method': 'cancellation',
-            'params': officeNumber,
-            'id': Math.round(Math.random() * 1000)
-        };
-
-        fetch(url, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(json)
-        })
-        .then(function(response) {
-            return response.json();
-        })
-        .then(function(data) {
-            if (data.error) {
-                switch (data.error.code) {
-                    case 1:
-                        alert('Вы не авторизованы, пожалуйста, авторизуйтесь');
-                        break;
-                    case 3:
+                    case -32003:
                         alert('Офис уже свободен');
                         break;
-                    case 4:
+                    case -32004:
                         alert('Нельзя снять чужую аренду');
                         break;
+                    case -32600:
+                        alert('Некорректный запрос JSON-RPC');
+                        break;
                     case -32601:
-                        alert('Странная ошибка');
+                        alert('Метод не найден');
+                        break;
+                    case -32602:
+                        alert('Некорректный номер кабинета');
                         break;
                 }
             }
             else {
-                document.getElementById('office-list').innerHTML = '';
-                getOfficeList();
+                return getOfficeList();
             }
+        })
+        .finally(function() {
+            button.disabled = false;
+            button.classList.remove('loading');
         });
     }
-    
+
     document.addEventListener('DOMContentLoaded', function() {
         getOfficeList();
     });
@@ -150,3 +131,4 @@
     <ul id="office-list"></ul>
     <div id="total"></div>
 {% endblock %}
+
